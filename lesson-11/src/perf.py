@@ -5,7 +5,10 @@ import ctypes
 
 import cffi
 
-MAX_N = 35
+import cutils
+import cyutils
+
+MAX_N = 40
 
 def fibonacci(n: int):
     if (n < 2):
@@ -20,7 +23,7 @@ def py_fibonacci():
     return res
 
 def ctypes_fibonacci():
-    ulib = ctypes.CDLL('/home/poisk/mai_deep_cpp_autumn_2026/lesson-11/ctypes/libutils.so')
+    ulib = ctypes.CDLL('/Users/a.kukhtichev/sandbox/courses/mai_deep_cpp_autumn_2026/lesson-11/src/ctypes/libutils.so')
     ulib.fibonacci.artstype = [ctypes.c_int]
     ulib.fibonacci.restype = ctypes.c_int
     start_ts = time.time()
@@ -31,7 +34,7 @@ def ctypes_fibonacci():
 
 def cffi_fibonacci():
     ffi = cffi.FFI()
-    lib = ffi.dlopen('/home/poisk/mai_deep_cpp_autumn_2026/lesson-11/ctypes/libutils.so')
+    lib = ffi.dlopen('/Users/a.kukhtichev/sandbox/courses/mai_deep_cpp_autumn_2026/lesson-11/src/ctypes/libutils.so')
     ffi.cdef('''int fibonacci(int);''')
     start_ts = time.time()
     res = lib.fibonacci(MAX_N)
@@ -39,11 +42,27 @@ def cffi_fibonacci():
     print(f"[cffi] Time of execution is {end_ts - start_ts:.3}s")
     return res
 
+def cutils_fibonacci():
+    start_ts = time.time()
+    res = cutils.fibonacci(MAX_N)
+    end_ts = time.time()
+    print(f"[cutils] Time of execution is {end_ts - start_ts:.3}s")
+    return res
+
+def cyutils_fibonacci():
+    start_ts = time.time()
+    res = cyutils.fibonacci(MAX_N)
+    end_ts = time.time()
+    print(f"[cyutils] Time of execution is {end_ts - start_ts:.3}s")
+    return res
+
 def main():
     py_res = py_fibonacci()
     ctypes_res = ctypes_fibonacci()
     cffi_res = cffi_fibonacci()
-    assert py_res == ctypes_res == cffi_res
+    cutils_res = cutils_fibonacci()
+    cyutils_res = cyutils_fibonacci()
+    assert py_res == ctypes_res == cffi_res == cyutils_res
 
 if __name__ == "__main__":
     main()
